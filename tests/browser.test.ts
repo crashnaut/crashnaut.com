@@ -7,7 +7,7 @@ import { existsSync, readdirSync } from "fs"
 const posts = readdirSync("blog", { withFileTypes: true })
   .filter((d) => d.isDirectory() && existsSync(`blog/${d.name}/index.md`))
   .map((d) => `/blog/${d.name}`)
-const pages = ["/", "/blog", "/contact", ...posts]
+const pages = ["/", "/blog", "/about", "/contact", ...posts]
 
 for (const scheme of ["light", "dark"] as const) {
   test.describe(`${scheme} theme`, () => {
@@ -241,4 +241,27 @@ test("every post row carries a sigil", async ({ page }) => {
     expect(total, path).toBeGreaterThan(0)
     await expect(rows.locator(".sigil svg")).toHaveCount(total)
   }
+})
+
+test("about page chaos mode, bug catch, and comments work", async ({
+  page,
+}) => {
+  await page.goto("/about")
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
+  await expect(page.getByText("Crashnaut Ltd").first()).toBeVisible()
+  await expect(page.getByText("BairesDev").first()).toBeVisible()
+
+  await page.getByRole("button", { name: "Break the suite" }).click()
+  const fixBtn = page.getByRole("button", { name: "Fix the suite" })
+  await expect(fixBtn).toHaveAttribute("aria-pressed", "true")
+  await expect(page.locator(".terminal.chaos")).toBeVisible()
+
+  await fixBtn.click()
+  await expect(page.locator(".terminal.chaos")).toHaveCount(0)
+
+  const bugBtn = page.locator(".hud-bug-btn")
+  await bugBtn.click()
+  await expect(bugBtn).toContainText("Bug caught")
+
+  await expect(page.getByRole("region", { name: "Comments" })).toBeVisible()
 })
