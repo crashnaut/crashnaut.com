@@ -128,6 +128,10 @@
         aria-current={path.startsWith("/blog") ? "page" : undefined}>Blog</a
       >
       <a
+        href="/about"
+        aria-current={path.startsWith("/about") ? "page" : undefined}>About</a
+      >
+      <a
         href="/contact"
         aria-current={path.startsWith("/contact") ? "page" : undefined}
         >Work with me</a
@@ -182,6 +186,7 @@
 
     <nav class="footer-links" aria-label="Footer">
       <a href="/blog">Blog</a>
+      <a href="/about">About</a>
       <a href="/contact">Work with me</a>
       <a href="/blog/rss.xml">RSS</a>
       <a href={site.github} rel="external">GitHub</a>
@@ -347,18 +352,21 @@
   /* iPhone SE width: keeps the header on one line */
   @media (max-width: 360px) {
     .bar {
-      gap: 0.5rem;
+      gap: 0.4rem;
+    }
+    .brand {
+      gap: 0.35rem;
     }
     .wordmark {
-      font-size: 1.1rem;
+      font-size: 0.95rem;
     }
     .bar nav {
-      gap: 0.5rem;
-      font-size: 0.8rem;
+      gap: 0.45rem;
+      font-size: 0.74rem;
     }
     .theme-switch {
-      width: 2.5rem;
-      height: 2.5rem;
+      width: 2.15rem;
+      height: 2.15rem;
     }
   }
 </style>

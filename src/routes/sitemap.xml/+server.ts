@@ -21,6 +21,7 @@ function generate(posts: Awaited<ReturnType<typeof readPosts>>) {
   const nodes = [
     { loc: variables.basePath, lastmod: latest },
     { loc: `${variables.basePath}/blog`, lastmod: latest },
+    { loc: `${variables.basePath}/about`, lastmod: latest },
     { loc: `${variables.basePath}/contact`, lastmod: latest },
     ...posts.map((post) => ({
       loc: `${variables.basePath}/blog/${post.metadata.slug}`,

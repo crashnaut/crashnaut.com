@@ -3,7 +3,9 @@ import { sitemapPaths, toLocal } from "./helpers"
 
 test("sitemap lists core routes and every post loads", async ({ request }) => {
   const paths = await sitemapPaths(request)
-  expect(paths).toEqual(expect.arrayContaining(["/", "/blog", "/contact"]))
+  expect(paths).toEqual(
+    expect.arrayContaining(["/", "/blog", "/about", "/contact"]),
+  )
 
   const posts = paths.filter((p) => p.startsWith("/blog/"))
   expect(posts.length).toBeGreaterThanOrEqual(6)
