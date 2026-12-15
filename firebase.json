@@ -46,6 +46,11 @@
         "type": 301
       },
       {
+        "source": "/blog/how-to-be-a-minus-10x-engineer-with-an-ai-agent",
+        "destination": "/blog/how-to-be-a-minus-100x-engineer-with-an-ai-agent",
+        "type": 301
+      },
+      {
         "source": "/work",
         "destination": "/contact",
         "type": 301
