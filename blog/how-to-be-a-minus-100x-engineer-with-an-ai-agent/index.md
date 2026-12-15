@@ -192,7 +192,7 @@ The 2025 DORA survey of nearly 5,000 professionals put it plainly: AI acts as "a
 
 So the antidote is boring, and it mostly happens before the agent starts typing:
 
-- **Write the map first.** Commit a short `CLAUDE.md` or `AGENTS.md` (or scoped project rules) with build commands, conventions and the always/never list [3][4].
+- **Write the map first.** Commit a short `CLAUDE.md` or `AGENTS.md` (or scoped project rules) with build commands, conventions and the always/never list [3, 4].
 - **Keep coding standards outside the chat.** Lint, format and review checklists belong in the repo. Move a correction into the rules file the second time it shows up.
 - **Keep the fundamentals yours.** Idempotency, failure modes and money-moving edge cases are how you catch a confident wrong answer.
 - **Write the acceptance criteria first**, with concrete examples and what's out of scope, and have a human approve them. Read the ticket yourself before the agent summarizes it.
