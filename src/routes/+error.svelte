@@ -24,6 +24,9 @@
         ? `Nothing lives at ${page.url.pathname}. It may have moved, or the link has a typo.`
         : (page.error?.message ?? "The page could not be loaded.")}
     </p>
+    {#if notFound}
+      <p class="fail-line">Expected a page. Received nothing to reproduce.</p>
+    {/if}
     <p>
       Try the <a class="link" href="/">home page</a> or browse the
       <a class="link" href="/blog">blog</a>.
@@ -48,5 +51,11 @@
   p {
     max-width: 52ch;
     overflow-wrap: anywhere;
+  }
+
+  .fail-line {
+    font-family: var(--ui-font);
+    font-weight: 600;
+    color: var(--ink-2);
   }
 </style>

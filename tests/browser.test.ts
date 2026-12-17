@@ -99,6 +99,9 @@ test("unknown pages render the 404 page", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
     "didn’t survive",
   )
+  await expect(
+    page.getByText("Expected a page. Received nothing to reproduce."),
+  ).toBeVisible()
 })
 
 test.describe("mobile", () => {
@@ -125,6 +128,25 @@ test.describe("mobile", () => {
     )
     expect(sizes.length).toBeGreaterThan(0)
     for (const px of sizes) expect(px).toBeGreaterThanOrEqual(8.5)
+  })
+
+  test("the home crash-test target can be tapped on a phone", async ({
+    page,
+  }) => {
+    await page.goto("/")
+    const target = page.getByRole("button", {
+      name: "Register an impact on the crash-test target",
+    })
+    await expect(target).toBeVisible()
+    const box = await target.boundingBox()
+    expect(box).not.toBeNull()
+    if (!box) return
+    // The circle is cropped on the right, so hit the visible left-of-centre.
+    const hit = { x: box.width * 0.3, y: box.height / 2 }
+    await target.click({ position: hit })
+    await expect(page.getByText("Impact registered.")).toBeVisible()
+    await target.click({ position: hit })
+    await expect(page.getByText("Still on the wall.")).toBeVisible()
   })
 
   test("the impact map is hidden on phones", async ({ page }) => {
@@ -243,6 +265,49 @@ test("every post row carries a sigil", async ({ page }) => {
   }
 })
 
+test("home crash-test target registers an impact", async ({ page }) => {
+  await page.goto("/")
+  const target = page.getByRole("button", {
+    name: "Register an impact on the crash-test target",
+  })
+  await expect(target).toBeVisible()
+  const hero = page.locator(".hero-wall")
+  const before = await hero.boundingBox()
+  await target.click()
+  await expect(page.getByText("Impact registered.")).toBeVisible()
+  const after = await hero.boundingBox()
+  expect(before).not.toBeNull()
+  expect(after).not.toBeNull()
+  if (before && after) expect(after.height).toBe(before.height)
+  await target.click()
+  await expect(page.getByText("Still on the wall.")).toBeVisible()
+  await target.click()
+  await expect(page.getByText("The dummy held. That’s the job.")).toBeVisible()
+})
+
+test("about page Why button walks through the questions", async ({ page }) => {
+  await page.goto("/about")
+  const why = page.getByRole("button", { name: "Why?", exact: true })
+  await why.click()
+  await expect(
+    page.getByText("Why did the retry create a second charge?"),
+  ).toBeVisible()
+  await expect(page.getByRole("button", { name: "Why?" })).toBeVisible()
+
+  for (let i = 0; i < 7; i += 1) {
+    await page.getByRole("button", { name: /Why/ }).click()
+  }
+
+  const because = page.getByRole("button", { name: "Because." })
+  await expect(because).toBeDisabled()
+  await expect(
+    page.getByText("Asking now is cheaper than finding it in production."),
+  ).toBeVisible()
+  await expect(
+    page.getByText("Why ask this before the ticket is estimated?"),
+  ).toBeVisible()
+})
+
 test("about page chaos mode, bug catch, and comments work", async ({
   page,
 }) => {
@@ -262,6 +327,9 @@ test("about page chaos mode, bug catch, and comments work", async ({
   const bugBtn = page.locator(".hud-bug-btn")
   await bugBtn.click()
   await expect(bugBtn).toContainText("Bug caught")
+  await expect(page.locator(".hud-msg")).toHaveText(
+    "Works in CI. Still walking.",
+  )
 
   await expect(page.getByRole("region", { name: "Comments" })).toBeVisible()
 })

@@ -212,7 +212,7 @@
   <p class="container legal">
     © {year}
     {site.author}. Professional services through {site.legalEntity.name},
-    registered in Ireland.
+    registered in Ireland. All checks green.
   </p>
 </footer>
 

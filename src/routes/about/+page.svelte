@@ -3,6 +3,7 @@
   import Seo from "#lib/Seo.svelte"
   import Comments from "#lib/Comments.svelte"
   import Mark from "#lib/brand/Mark.svelte"
+  import WhyAsk from "#lib/WhyAsk.svelte"
   import { personJsonLd, site } from "#lib/seo.ts"
 
   type StepState = "pass" | "warn" | "fail"
@@ -248,6 +249,15 @@
   let chaosMode = $state(false)
   let bugCaught = $state(false)
   let bugEscapes = $state(0)
+  let bugQuip = $state("")
+
+  const bugQuips = [
+    "Works in CI. Still walking.",
+    "No test covered the beetle.",
+    "Feature, honestly.",
+    "Logged. Still on the rail.",
+    "You can catch it. You cannot delete it.",
+  ]
   let bootStep = $state(4)
   let reducedMotion = $state(false)
 
@@ -380,9 +390,11 @@
   function catchBug() {
     if (!bugCaught) {
       bugCaught = true
+      bugQuip = bugQuips[bugEscapes % bugQuips.length]
     } else {
       bugCaught = false
       bugEscapes += 1
+      bugQuip = ""
     }
   }
 
@@ -511,12 +523,14 @@
   </header>
 
   <!-- Sticky compact HUD bar that tracks scroll + lets readers toggle Chaos Mode anywhere -->
-  <div class="hud-strip" class:chaos={chaosMode}>
+  <div class="hud-strip" class:chaos={chaosMode} class:bug-caught={bugCaught}>
     <div class="container hud-inner">
       <div class="hud-status">
         <span class="term-badge {activeLog.tone}">{activeLog.tag}</span>
         <code class="hud-file">{activeLog.file}</code>
-        <span class="hud-msg">{activeLog.msg}</span>
+        <span class="hud-msg"
+          >{bugCaught && bugQuip ? bugQuip : activeLog.msg}</span
+        >
       </div>
       <div class="hud-controls">
         <button
@@ -644,7 +658,7 @@
 
         <p class="rail-caption">
           {#if bugCaught}
-            Bug intercepted in CI. Click the beetle to release another one.
+            {bugQuip} Click the beetle to release another one.
           {:else if chaosMode}
             Chaos mode active. Checks flipped to warn and fail.
           {:else}
@@ -800,6 +814,8 @@
           {/each}
         </ul>
       </section>
+
+      <WhyAsk />
 
       <!-- Off the clock -->
       <section
@@ -1615,6 +1631,11 @@
 
     .hud-msg {
       display: none;
+    }
+
+    .hud-strip.bug-caught .hud-msg {
+      display: block;
+      white-space: normal;
     }
   }
 
