@@ -7,6 +7,19 @@
 
   const { data } = $props()
 
+  let impacts = $state(0)
+
+  const impactLine = $derived.by(() => {
+    if (impacts === 0) return ""
+    if (impacts === 1) return "Impact registered."
+    if (impacts === 2) return "Still on the wall."
+    return "The dummy held. That’s the job."
+  })
+
+  function registerImpact() {
+    impacts += 1
+  }
+
   const suites = [
     {
       name: "Test automation architecture",
@@ -57,21 +70,29 @@
 />
 
 <section class="wall hero-wall" aria-labelledby="hero-title">
-  <svg class="target" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-    <circle cx="16" cy="16" r="15.4" fill="var(--signal)" />
-    <path
-      d="M16 16 L16 .6 A15.4 15.4 0 0 0 .6 16 Z M16 16 L16 31.4 A15.4 15.4 0 0 0 31.4 16 Z"
-      fill="var(--target-ink)"
-    />
-    <circle
-      cx="16"
-      cy="16"
-      r="15.4"
-      fill="none"
-      stroke="var(--target-ring)"
-      stroke-width=".6"
-    />
-  </svg>
+  <button
+    type="button"
+    class="target"
+    class:hit={impacts > 0}
+    onclick={registerImpact}
+    aria-label="Register an impact on the crash-test target"
+  >
+    <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+      <circle cx="16" cy="16" r="15.4" fill="var(--signal)" />
+      <path
+        d="M16 16 L16 .6 A15.4 15.4 0 0 0 .6 16 Z M16 16 L16 31.4 A15.4 15.4 0 0 0 31.4 16 Z"
+        fill="var(--target-ink)"
+      />
+      <circle
+        cx="16"
+        cy="16"
+        r="15.4"
+        fill="none"
+        stroke="var(--target-ring)"
+        stroke-width=".6"
+      />
+    </svg>
+  </button>
   <div class="container hero">
     <h1 id="hero-title">
       I <span class="nowrap">crash-test</span> FinTech software before your customers
@@ -88,6 +109,9 @@
       >
       <a class="btn btn-ghost" href="/blog">Read the blog</a>
     </div>
+    {#if impactLine}
+      <p class="impact-line" aria-live="polite">{impactLine}</p>
+    {/if}
   </div>
 </section>
 
@@ -149,24 +173,71 @@
 <style>
   .hero-wall {
     position: relative;
-    overflow: hidden;
+    overflow: clip;
     isolation: isolate;
   }
 
   /* The quadrant target, cropped off the right edge at the point of impact */
   .target {
     position: absolute;
-    z-index: -1;
+    z-index: 0;
     top: 50%;
     right: max(-9vw, -8rem);
     width: min(44vw, 34rem);
     height: auto;
     aspect-ratio: 1;
+    padding: 0;
+    border-radius: 50%;
     transform: translateY(-50%);
+    cursor: pointer;
+  }
+
+  .target svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .target.hit {
+    animation: target-hit 280ms ease-out;
+  }
+
+  @keyframes target-hit {
+    0% {
+      transform: translateY(-50%) scale(1);
+    }
+    40% {
+      transform: translateY(-50%) scale(0.97);
+    }
+    100% {
+      transform: translateY(-50%) scale(1);
+    }
+  }
+
+  .impact-line {
+    position: absolute;
+    left: clamp(1rem, 4vw, 2.5rem);
+    right: calc(clamp(1rem, 4vw, 2.5rem) + 5.5rem);
+    bottom: 0.45rem;
+    margin: 0;
+    font-family: var(--ui-font);
+    font-weight: 600;
+    font-size: var(--step--1);
+    line-height: 1.25;
+    color: var(--ink-2);
+    pointer-events: none;
   }
 
   .hero {
+    position: relative;
+    z-index: 1;
     padding-block: clamp(3rem, 7vw, 5.5rem) clamp(3rem, 6vw, 4.5rem);
+    /* Let clicks reach the target on the empty right side of the wall. */
+    pointer-events: none;
+  }
+
+  .hero :is(h1, .lede, a) {
+    pointer-events: auto;
   }
 
   .hero > * + * {
@@ -356,6 +427,22 @@
       right: 0;
       width: clamp(10rem, 22vw, 15rem);
       transform: translateX(40%);
+    }
+
+    .target.hit {
+      animation-name: target-hit-shift;
+    }
+  }
+
+  @keyframes target-hit-shift {
+    0% {
+      transform: translateX(40%) scale(1);
+    }
+    40% {
+      transform: translateX(40%) scale(0.97);
+    }
+    100% {
+      transform: translateX(40%) scale(1);
     }
   }
 
