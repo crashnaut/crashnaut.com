@@ -1621,6 +1621,11 @@
     .runner-rail {
       display: none;
     }
+
+    /* The rail caption is gone here, so a caught quip has to stay readable in the HUD. */
+    .hud-strip.bug-caught .hud-msg {
+      white-space: normal;
+    }
   }
 
   @media (max-width: 720px) {

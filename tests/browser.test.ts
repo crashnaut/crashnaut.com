@@ -156,6 +156,58 @@ test.describe("mobile", () => {
   })
 })
 
+test("a wrapped impact line stays clear of the booking buttons", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 300, height: 700 })
+  await page.goto("/")
+  const target = page.getByRole("button", {
+    name: "Register an impact on the crash-test target",
+  })
+  await target.click({ position: { x: 40, y: 40 } })
+  await target.click({ position: { x: 40, y: 40 } })
+  await target.click({ position: { x: 40, y: 40 } })
+  await expect(page.getByText("The dummy held. That’s the job.")).toBeVisible()
+
+  const overlap = await page.evaluate(() => {
+    const line = document.querySelector(".impact-line")?.getBoundingClientRect()
+    const buttons = [...document.querySelectorAll(".hero .actions a")].map(
+      (button) => button.getBoundingClientRect(),
+    )
+    if (!line) return true
+    return buttons.some(
+      (button) =>
+        !(
+          line.right <= button.left ||
+          line.left >= button.right ||
+          line.bottom <= button.top ||
+          line.top >= button.bottom
+        ),
+    )
+  })
+  expect(overlap).toBe(false)
+})
+
+test("a caught beetle quip stays fully visible on a tablet", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 768, height: 900 })
+  await page.goto("/about")
+  const bug = page.locator(".hud-bug-btn")
+  const wanted = "You can catch it. You cannot delete it."
+  for (let i = 0; i < 6; i += 1) {
+    await bug.click()
+    if ((await page.locator(".hud-msg").textContent()) === wanted) break
+    await bug.click()
+  }
+  await expect(page.locator(".hud-msg")).toHaveText(wanted)
+  const clipped = await page.locator(".hud-msg").evaluate((node) => {
+    const el = node as HTMLElement
+    return el.scrollWidth > el.clientWidth + 1
+  })
+  expect(clipped).toBe(false)
+})
+
 test.describe("smallest phone", () => {
   test.use({ viewport: { width: 320, height: 568 } })
 

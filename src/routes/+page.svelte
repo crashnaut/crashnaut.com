@@ -218,11 +218,12 @@
     position: absolute;
     left: clamp(1rem, 4vw, 2.5rem);
     right: calc(clamp(1rem, 4vw, 2.5rem) + 5.5rem);
-    bottom: clamp(0.85rem, 2vw, 1.35rem);
+    bottom: 0.45rem;
     margin: 0;
     font-family: var(--ui-font);
     font-weight: 600;
     font-size: var(--step--1);
+    line-height: 1.25;
     color: var(--ink-2);
     pointer-events: none;
   }
